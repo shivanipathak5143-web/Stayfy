@@ -3,13 +3,11 @@ import pickle
 import pandas as pd
 import streamlit as st
 
-# Show the title immediately so the page is never blank while loading
 st.title("Customer Churn Prediction")
 
 
 @st.cache_resource
 def load_artifacts():
-    # Heavy TensorFlow import happens once, inside the cache
     import tensorflow as tf
 
     model = tf.keras.models.load_model("model.h5", compile=False)
@@ -29,7 +27,6 @@ def load_artifacts():
 with st.spinner("Loading model... (first load can take a minute)"):
     model, label_encoder_gender, onehot_encoder_geography, scaler = load_artifacts()
 
-# ---------- User inputs ----------
 geography = st.selectbox("Geography", onehot_encoder_geography.categories_[0])
 gender = st.selectbox("Gender", label_encoder_gender.classes_)
 age = st.slider("Age", 18, 92, 40)
@@ -41,7 +38,6 @@ num_of_products = st.slider("Number of Products", 1, 4, 1)
 has_cr_card = st.selectbox("Has Credit Card", [0, 1])
 is_active_member = st.selectbox("Is Active Member", [0, 1])
 
-# ---------- Build the model input ----------
 input_data = pd.DataFrame(
     {
         "CreditScore": [credit_score],
@@ -76,7 +72,6 @@ if hasattr(scaler, "feature_names_in_"):
 
 input_data_scaled = scaler.transform(input_data)
 
-# ---------- Predict ----------
 prediction = model.predict(input_data_scaled, verbose=0)
 prediction_prob = float(prediction[0][0])
 
